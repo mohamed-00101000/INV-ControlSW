@@ -1094,9 +1094,9 @@ static void MX_TIM4_Init(void)
  80008fc:	4b1a      	ldr	r3, [pc, #104]	@ (8000968 <MX_TIM4_Init+0x94>)
  80008fe:	2200      	movs	r2, #0
  8000900:	609a      	str	r2, [r3, #8]
-  htim4.Init.Period = 4000;
+  htim4.Init.Period = 960;
  8000902:	4b19      	ldr	r3, [pc, #100]	@ (8000968 <MX_TIM4_Init+0x94>)
- 8000904:	f44f 627a 	mov.w	r2, #4000	@ 0xfa0
+ 8000904:	f44f 7270 	mov.w	r2, #960	@ 0x3c0
  8000908:	60da      	str	r2, [r3, #12]
   htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
  800090a:	4b17      	ldr	r3, [pc, #92]	@ (8000968 <MX_TIM4_Init+0x94>)
