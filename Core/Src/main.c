@@ -454,7 +454,7 @@ void control(uint8_t step) {
             break;
 
         case 2:
-        	HAL_GPIO_WritePin(EN_C_GPIO_Port,EN_C_Pin,0);
+        	HAL_GPIO_WritePin(EN_A_GPIO_Port,EN_A_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
             set_pwm_duty(&htim2, TIM_CHANNEL_1, duty_cycle);
@@ -464,7 +464,7 @@ void control(uint8_t step) {
             break;
 
         case 3:
-        	HAL_GPIO_WritePin(EN_A_GPIO_Port,EN_A_Pin,0);
+        	HAL_GPIO_WritePin(EN_C_GPIO_Port,EN_C_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
             set_pwm_duty(&htim2, TIM_CHANNEL_1, duty_cycle);
@@ -484,7 +484,7 @@ void control(uint8_t step) {
             break;
 
         case 5:
-        	HAL_GPIO_WritePin(EN_C_GPIO_Port,EN_C_Pin,0);
+        	HAL_GPIO_WritePin(EN_A_GPIO_Port,EN_A_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
             set_pwm_duty(&htim3, TIM_CHANNEL_1, duty_cycle);
@@ -494,7 +494,7 @@ void control(uint8_t step) {
             break;
 
         case 6:
-        	HAL_GPIO_WritePin(EN_A_GPIO_Port,EN_A_Pin,0);
+        	HAL_GPIO_WritePin(EN_C_GPIO_Port,EN_C_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
             set_pwm_duty(&htim1, TIM_CHANNEL_1, duty_cycle);
