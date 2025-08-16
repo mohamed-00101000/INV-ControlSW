@@ -47,7 +47,8 @@ TIM_HandleTypeDef htim4;
 
 /* USER CODE BEGIN PV */
 uint8_t step = 1;
-float duty_cycle = 60.0f;
+float duty_cycle_h = 60.0f;
+float duty_cycle_l = 100.0f;
 
 /* USER CODE END PV */
 
@@ -438,69 +439,71 @@ void control(uint8_t step) {
     HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_2);
     HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_1);
     HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_2);
+
     HAL_GPIO_WritePin(EN_A_GPIO_Port,EN_A_Pin,1);
     HAL_GPIO_WritePin(EN_B_GPIO_Port,EN_B_Pin,1);
     HAL_GPIO_WritePin(EN_C_GPIO_Port,EN_C_Pin,1);
+
 
     switch (step) {
         case 1:
         	HAL_GPIO_WritePin(EN_B_GPIO_Port,EN_B_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-            set_pwm_duty(&htim1, TIM_CHANNEL_1, duty_cycle);
+            set_pwm_duty(&htim1, TIM_CHANNEL_1, duty_cycle_h);
 
             HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
-            set_pwm_duty(&htim3, TIM_CHANNEL_2, duty_cycle);
+            set_pwm_duty(&htim3, TIM_CHANNEL_2, duty_cycle_l);
             break;
 
         case 2:
         	HAL_GPIO_WritePin(EN_A_GPIO_Port,EN_A_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
-            set_pwm_duty(&htim2, TIM_CHANNEL_1, duty_cycle);
+            set_pwm_duty(&htim2, TIM_CHANNEL_1, duty_cycle_h);
 
             HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
-            set_pwm_duty(&htim3, TIM_CHANNEL_2, duty_cycle);
+            set_pwm_duty(&htim3, TIM_CHANNEL_2, duty_cycle_l);
             break;
 
         case 3:
         	HAL_GPIO_WritePin(EN_C_GPIO_Port,EN_C_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
-            set_pwm_duty(&htim2, TIM_CHANNEL_1, duty_cycle);
+            set_pwm_duty(&htim2, TIM_CHANNEL_1, duty_cycle_h);
 
             HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
-            set_pwm_duty(&htim1, TIM_CHANNEL_2, duty_cycle);
+            set_pwm_duty(&htim1, TIM_CHANNEL_2, duty_cycle_l);
             break;
 
         case 4:
         	HAL_GPIO_WritePin(EN_B_GPIO_Port,EN_B_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
-            set_pwm_duty(&htim3, TIM_CHANNEL_1, duty_cycle);
+            set_pwm_duty(&htim3, TIM_CHANNEL_1, duty_cycle_h);
 
             HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
-            set_pwm_duty(&htim1, TIM_CHANNEL_2, duty_cycle);
+            set_pwm_duty(&htim1, TIM_CHANNEL_2, duty_cycle_l);
             break;
 
         case 5:
         	HAL_GPIO_WritePin(EN_A_GPIO_Port,EN_A_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
-            set_pwm_duty(&htim3, TIM_CHANNEL_1, duty_cycle);
+            set_pwm_duty(&htim3, TIM_CHANNEL_1, duty_cycle_h);
 
             HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
-            set_pwm_duty(&htim2, TIM_CHANNEL_2, duty_cycle);
+            set_pwm_duty(&htim2, TIM_CHANNEL_2, duty_cycle_l);
             break;
 
         case 6:
         	HAL_GPIO_WritePin(EN_C_GPIO_Port,EN_C_Pin,0);
 
         	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
-            set_pwm_duty(&htim1, TIM_CHANNEL_1, duty_cycle);
+            set_pwm_duty(&htim1, TIM_CHANNEL_1, duty_cycle_h);
 
             HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
-            set_pwm_duty(&htim2, TIM_CHANNEL_2, duty_cycle);
+            set_pwm_duty(&htim2, TIM_CHANNEL_2, duty_cycle_l);
             break;
 
         default:

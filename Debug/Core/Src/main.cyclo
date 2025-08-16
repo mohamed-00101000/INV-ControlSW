@@ -7,5 +7,5 @@
 ../Core/Src/main.c:396:13:MX_GPIO_Init	1
 ../Core/Src/main.c:423:6:set_pwm_duty	6
 ../Core/Src/main.c:433:6:control	7
-../Core/Src/main.c:517:6:HAL_TIM_PeriodElapsedCallback	2
-../Core/Src/main.c:530:6:Error_Handler	1
+../Core/Src/main.c:519:6:HAL_TIM_PeriodElapsedCallback	2
+../Core/Src/main.c:532:6:Error_Handler	1
