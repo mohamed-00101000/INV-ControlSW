@@ -47,8 +47,18 @@ TIM_HandleTypeDef htim4;
 
 /* USER CODE BEGIN PV */
 uint8_t step = 1;
-float duty_cycle_h = 60.0f;
+float duty_cycle_h = 80.0f;
 float duty_cycle_l = 100.0f;
+uint32_t tim4_arr_runtime = 4000;
+uint32_t TIM4_ARR_MIN = 400;
+uint32_t TIM4_ARR_MAX = 10000;
+uint32_t TIM4_ARR_STEP = 30;
+uint32_t BTN_DEBOUNCE_MS = 50;
+uint32_t RPM;
+
+
+
+
 
 /* USER CODE END PV */
 
@@ -82,7 +92,9 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+
+
+	HAL_Init();
 
   /* USER CODE BEGIN Init */
 
@@ -102,8 +114,12 @@ int main(void)
   MX_TIM3_Init();
   MX_TIM4_Init();
   /* USER CODE BEGIN 2 */
-  control(step);
+  control (step);
   HAL_TIM_Base_Start_IT(&htim4);
+  void TIM4_ApplyARR(uint32_t arr);
+  void SpeedButtons_Task(void);
+
+
 
   /* USER CODE END 2 */
 
@@ -114,6 +130,10 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+
+	  SpeedButtons_Task();
+
+
   }
   /* USER CODE END 3 */
 }
@@ -182,7 +202,7 @@ static void MX_TIM1_Init(void)
   htim1.Instance = TIM1;
   htim1.Init.Prescaler = 0;
   htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim1.Init.Period = 1599;
+  htim1.Init.Period = 799;
   htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim1.Init.RepetitionCounter = 0;
   htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
@@ -259,7 +279,7 @@ static void MX_TIM2_Init(void)
   htim2.Instance = TIM2;
   htim2.Init.Prescaler = 0;
   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 1599;
+  htim2.Init.Period = 799;
   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
   if (HAL_TIM_PWM_Init(&htim2) != HAL_OK)
@@ -312,7 +332,7 @@ static void MX_TIM3_Init(void)
   htim3.Instance = TIM3;
   htim3.Init.Prescaler = 0;
   htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim3.Init.Period = 1599;
+  htim3.Init.Period = 799;
   htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
   if (HAL_TIM_PWM_Init(&htim3) != HAL_OK)
@@ -407,6 +427,12 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, EN_A_Pin|EN_B_Pin|EN_C_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : PB0 PB1 PB2 */
+  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pins : EN_A_Pin EN_B_Pin EN_C_Pin */
   GPIO_InitStruct.Pin = EN_A_Pin|EN_B_Pin|EN_C_Pin;
@@ -523,6 +549,62 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
         control(step);
     }
 }
+
+
+void TIM4_ApplyARR(uint32_t arr)
+{
+    // Clamp within allowed range
+    if (arr < TIM4_ARR_MIN) arr = TIM4_ARR_MIN;
+    if (arr > TIM4_ARR_MAX) arr = TIM4_ARR_MAX;
+
+    // Temporarily mute update interrupt
+    __HAL_TIM_DISABLE_IT(&htim4, TIM_IT_UPDATE);
+    __HAL_TIM_CLEAR_FLAG(&htim4, TIM_FLAG_UPDATE);
+
+    // Enable ARR preload manually (since macro missing in your HAL)
+        htim4.Instance->CR1 |= TIM_CR1_ARPE;
+
+    // Set new ARR value
+    __HAL_TIM_SET_AUTORELOAD(&htim4, (uint16_t)arr);
+
+    // Force update event so the new ARR takes effect immediately
+    htim4.Instance->EGR = TIM_EGR_UG;
+    __HAL_TIM_CLEAR_FLAG(&htim4, TIM_FLAG_UPDATE);
+
+    // Re-enable update interrupt
+    __HAL_TIM_ENABLE_IT(&htim4, TIM_IT_UPDATE);
+
+    // Keep runtime copy
+    tim4_arr_runtime = arr;
+}
+
+
+
+void SpeedButtons_Task(void)
+{
+    static uint32_t lastCheck4 = 0, lastCheck5 = 0;
+    uint32_t now = HAL_GetTick();
+
+    if ((now - lastCheck4) >= BTN_DEBOUNCE_MS) {
+        if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_0) == GPIO_PIN_SET) {
+            TIM4_ApplyARR((tim4_arr_runtime > TIM4_ARR_STEP)
+                          ? tim4_arr_runtime - TIM4_ARR_STEP
+                          : TIM4_ARR_MIN);
+            lastCheck4 = now;
+        }
+    }
+
+    if ((now - lastCheck5) >= BTN_DEBOUNCE_MS) {
+        if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_1) == GPIO_PIN_SET) {
+            TIM4_ApplyARR(tim4_arr_runtime + TIM4_ARR_STEP);
+            lastCheck5 = now;
+        }
+    }
+
+    duty_cycle_h = ( (28000 / tim4_arr_runtime) + 20.0);
+    RPM = 60000000/(tim4_arr_runtime*7);
+}
+
 
 /* USER CODE END 4 */
 
