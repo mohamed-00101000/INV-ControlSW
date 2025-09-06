@@ -551,6 +551,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
 }
 
 
+
 void TIM4_ApplyARR(uint32_t arr)
 {
     // Clamp within allowed range
